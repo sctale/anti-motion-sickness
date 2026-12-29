@@ -184,7 +184,7 @@ class OverlayModule(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * 请求把「防晕车提示」磁贴添加到 Quick Settings。
+     * 请求把「防晕圆点」磁贴添加到 Quick Settings（标签走 UiStrings，与磁贴一致）。
      *
      * 磁贴默认不在用户的通知栏里，需要手动拖进去；没有这个入口时，
      * 用户几乎发现不了该功能。
@@ -542,7 +542,9 @@ class OverlayModule(reactContext: ReactApplicationContext) :
         private const val REQUEST_NOTIFICATIONS = 4001
 
         /** 磁贴标签与图标资源名（图标由 Config Plugin 注入） */
-        private const val TILE_LABEL = "防晕车提示"
+        // 名字必须走 UiStrings：以前这里自己写死「防晕车提示」，与磁贴自身的 label「防晕圆点」
+        // 不一致 —— 系统「添加磁贴」弹窗写一个名字，加完磁贴上写另一个
+        private const val TILE_LABEL = UiStrings.TILE_LABEL
         private const val TILE_ICON_NAME = "ic_stat_motion"
     }
 }

@@ -10,7 +10,7 @@ import { NativeModules, Platform } from 'react-native';
 export interface OverlaySettings {
   /** true = 检测到车辆运动才显示圆点（对标 Apple「自动」） */
   autoMode: boolean;
-  /** 灵敏度档位，见原生 SettingsStore：0.7 / 1.0 / 1.4 */
+  /** 灵敏度档位，见原生 SettingsStore：0.7 / 1.0 / 1.4 / 1.8 */
   sensitivity: number;
 }
 
@@ -128,11 +128,9 @@ export const OVERLAY_ERRORS = {
   OVERLAY_ADD_FAILED: 'ERR_OVERLAY_ADD_FAILED',
   START_TIMEOUT: 'ERR_START_TIMEOUT',
   START_SERVICE: 'ERR_START_SERVICE',
-  /** 原生把失败原因拼进错误码：ERR_START_<REASON>，见 OverlayService.REASON_* */
-  START_FGS_DENIED: 'ERR_START_FOREGROUND_SERVICE_DENIED',
-  START_PIPELINE_FAILED: 'ERR_START_PIPELINE_FAILED',
-  START_PERMISSION_REVOKED: 'ERR_START_PERMISSION_REVOKED',
-  START_OVERLAY_ADD_FAILED: 'ERR_START_OVERLAY_ADD_FAILED',
+  // ERR_START_<REASON>（OverlayService.REASON_*）不在这里列、也不在 ERROR_TEXT 里：
+  // 它们的中文文案由原生 reasonText() 给出（每条都带「发生了什么 · 下一步」）。
+  // JS 再写一份，就会像 v0.5.0 那样用旧文案盖掉原生的可执行文案。
   STOP_SERVICE: 'ERR_STOP_SERVICE',
   GET_SETTINGS: 'ERR_GET_SETTINGS',
   UPDATE_SETTINGS: 'ERR_UPDATE_SETTINGS',
@@ -221,12 +219,6 @@ const ERROR_TEXT: Record<string, string> = {
   [OVERLAY_ERRORS.STOP_PREVIEW]: '关闭预览时出错，重新进入本页即可',
   [OVERLAY_ERRORS.GET_PREVIEW]: '读取预览数据失败，请重新打开预览',
   [OVERLAY_ERRORS.SENSOR_HEALTH]: '查询传感器状态失败',
-  [OVERLAY_ERRORS.START_FGS_DENIED]:
-    '系统拒绝该服务进入前台（常见于省电策略或通知被禁用），请在系统设置里允许本应用后台运行',
-  [OVERLAY_ERRORS.START_PIPELINE_FAILED]:
-    '运动提示计算连续失败，服务已自动停止；请反馈机型与系统版本以便定位',
-  [OVERLAY_ERRORS.START_PERMISSION_REVOKED]: '悬浮窗权限已被系统撤销，服务已停止',
-  [OVERLAY_ERRORS.START_OVERLAY_ADD_FAILED]: '悬浮窗没能挂上，请重新授权「显示在其他应用上层」',
 };
 
 /** 把原生 reject（code/message）转成可读中文 */
@@ -235,7 +227,8 @@ export function describeOverlayError(error: unknown): string {
   if (!e) return '未知错误';
 
   // 先按错误码查表：原生用 reject(code, throwable) 的形式报错时，message 是英文异常串，
-  // 直接显示它等于把堆栈甩给用户看。
+  // 直接显示它等于把堆栈甩给用户看。ERR_START_* 一律不查表，直接用 message —— 那是
+  // 原生 reasonText() 的中文「发生了什么 · 下一步」，比 JS 再写一份更不容易陈旧。
   const mapped = e.code ? ERROR_TEXT[e.code] : undefined;
   if (mapped) return mapped;
   if (e.message) return e.message;
