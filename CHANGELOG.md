@@ -28,6 +28,43 @@ Windows PowerShell 5.1 对无 BOM 的 UTF-8 默认按 ANSI/GBK 解码，
 
 ---
 
+## [0.5.1] - 2026-12-29
+
+对 v0.5.0 做了一次完整复审（标准轴 + 规格轴），修掉 4 个 P0 与其余 P1/P2 项，逐条记录在
+`specs/2026-12-29-v0.5.1-review-fixes.md`。
+
+### 🐛 修复
+
+- **主题图标会变成一整块纯色**：`replace_icons.ps1` 给 monochrome 层加了 `format=gray`，而 gray 是无 alpha 的像素格式；
+  透明底丢掉后整张 webp 是不透明的三通道纯黑（实测 `channels=3`、整张 `[0,0,0]`）。
+  Android 13+ 的主题图标按 alpha 通道做蒙版 → 桌面一开「主题图标」就是一块纯色。改回只做缩放、保留源 PNG 的 alpha；
+  新增 `tools/verify/icon-assets.mjs` 断言 10 个 webp 都带 alpha（0..255）并接在 replace_icons 末尾，失败即中止发布。
+- **首启清单没有「全部完成后自动消失」**：三项都完成后只藏了底部提示条，三行「已开启」的卡永远留在首页。
+  现在 `pending.length === 0` 就整块收起。
+- **改灵敏度后 App 内预览不跟随**：`CuePreview` 的引擎只在单例构造时读一次设置；
+  改为每次 `start()` 按当前 `SettingsStore` 重建（`@Volatile var`，主线程写、传感器线程读）。
+- **应用内「添加磁贴」用的是旧名字**：`OverlayModule.TILE_LABEL` 写死「防晕车提示」，磁贴本身叫「防晕圆点」；
+  改成引用 `UiStrings.TILE_LABEL`。
+- **App 退到后台后乘车检测仍在采样并震动**：`useActivityRecognition` 只在离开页面时停；
+  现在监听 `AppState`，不在前台时与离开页面同样收尾（注销订阅 + reset）。
+- **JS 错误表盖住原生的「下一步」**：`ERR_START_*` 在 `ERROR_TEXT` 里有旧文案，命中后替代了原生 `reasonText()` 的可执行说明；
+  删掉这些映射与不再命中的死键，统一用原生的中文 message。
+
+### 🧹 清理
+
+- `ConfidenceBar` 的 `ratio >= 0.7 ? positive : accent` 自 v0.5.0 两色合并后是无效果的分支 → 统一 `accent`。
+- 删掉无引用的 `VIBRATION_PULSE_MS`；`OverlayNative` 的灵敏度注释补上 1.8。
+- 二级页与清单里的右箭头颜色统一为 `accent`（首页已是，其余还是 textTertiary）。
+- 删除根目录 15 个 `release-*.log`、3 个旧 APK、旧 `release_notes.md` 与 `docs/superpowers` 的 v0.2.0 历史计划。
+- `package.json` 的 `prebuild:android` 补 `--clean`（与「一律 --clean」的规矩对齐，避免手动 prebuild 复现旧闪退路径）。
+
+### 📄 文档
+
+- README「65 项断言」→ 78（同一个文件另处早已写 78）。
+- AGENTS.md：manifest 样例的磁贴 label 改「防晕圆点」；「真机测试步骤」按当前界面重写；插件日志与注释的「素描」改「点阵」。
+
+---
+
 ## [0.5.0] - 2026-10-23
 
 用户反馈「图标和 UI 还是太难看」。这一轮不再局部调色，而是先做一份可交互的高保真原型

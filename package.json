@@ -24,7 +24,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "prebuild:android": "expo prebuild --platform android --no-install",
+    "prebuild:android": "expo prebuild --platform android --no-install --clean",
     "build:android": "cd android && gradlew assembleRelease",
     "lint:tsc": "tsc --noEmit"
   },

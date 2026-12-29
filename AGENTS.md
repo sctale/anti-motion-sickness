@@ -231,7 +231,7 @@ bash tools/verify/run.sh
 <service
   android:name=".MotionCueTileService"
   android:exported="true"
-  android:label="防晕车提示"
+  android:label="防晕圆点"
   android:icon="@drawable/ic_stat_motion"
   android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
   <intent-filter>
@@ -322,15 +322,19 @@ bash tools/verify/run.sh
 
 1. 收到 Release 链接后访问：https://github.com/sctale/anti-motion-sickness/releases
 2. 下载最新版本的 APK（`anti-motion-sickness-vX.Y.Z.apk`）
-3. **首次安装**：需要允许"安装来自未知来源的应用"
-4. 启动 App → 看到 Home 屏（两个入口：Vehicle Motion / 乘车检测）
-5. 点击"启动 Vehicle Motion"
-6. **首次启动**：授予"显示在其他应用上层"权限
-7. 返回 App → 点击"▶ 启动"
-8. **观察**：圆点出现在屏幕**左右两侧**（各 8 个）
-9. **摇晃手机**：圆点随运动方向移动
+3. **首次安装**：需要允许"安装来自未知来源的应用"（首次安装需确认"安装此次更新"之类的系统提示）
+4. 启动 App → 首页顶部是「开始之前」清单（悬浮窗 / 通知 / 后台常驻三行，逐项显示状态）；
+   三项都完成后这块会自动收起，也可以点「暂不设置，先看看」
+5. 点「允许显示在其他应用上层 → 去开启」→ 系统页选「允许」→ 返回 App，该行变成「已开启」
+6. 首页「功能」里点「防晕圆点」→ 先看「预览 · 自检」舱：摇一摇手机，点应该随转向左右移、随加减速上下流
+7. 点「开始显示」→ 标题右侧状态胶囊从「未显示」变成「显示中」
+8. **观察**：圆点出现在屏幕**左右两侧**（各 8 个）；自动模式且手机静止时约 10 秒后会淡出，属预期
+9. **摇晃手机**：左转右移 / 右转左移 / 加速下滑 / 刹车上滑
 10. **切换到微信/浏览器**：圆点仍然显示，覆盖在其他 App 上
-11. 测试完毕后通过 GitHub Issue 反馈问题
+11. 可选：在「系统入口」点「添加到快捷设置面板」（Android 13+），或下拉通知栏用磁贴开关；
+    点「允许后台常驻」并选「无限制」（部分国产 ROM 需要）
+12. 「乘车检测」页打开「启动检测」→ 看置信度条与「已震动 N 次」；App 退到后台时检测会暂停
+13. 测试完毕后通过 GitHub Issue 反馈问题
 
 ### 3. 用户反馈 → 修复 → 重新发布
 

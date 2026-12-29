@@ -132,8 +132,8 @@ function withOverlayKotlinSources(config) {
       );
 
       // 通知小图标：真源是 tools/icons/render.mjs 生成的 native/res/drawable/ic_stat_motion.xml
-      // （与桌面图标共用同一批素描生成器）。找不到生成物时退回旧的通用符号并大声告警，
-      // 而不是静默发一个「桌面是素描、通知栏是模板符号」的分裂产物。
+      // （与桌面图标共用同一份点阵母题）。找不到生成物时退回旧的通用符号并大声告警，
+      // 而不是静默发一个「桌面是新母题、通知栏是模板符号」的分裂产物。
       const drawableDir = path.join(
         projectRoot,
         'android',
@@ -158,7 +158,7 @@ function withOverlayKotlinSources(config) {
         const content = await fs.promises.readFile(generatedIcon, 'utf8');
         if (content.includes('<vector') && content.includes('android:pathData')) {
           iconXml = content;
-          iconSource = 'native/res/drawable/ic_stat_motion.xml（素描版）';
+          iconSource = 'native/res/drawable/ic_stat_motion.xml（点阵版）';
         } else {
           console.warn(
             `[withOverlayModule] ${generatedIcon} 不像合法的 VectorDrawable，退回内置图标`
