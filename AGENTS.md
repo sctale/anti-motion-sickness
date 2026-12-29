@@ -495,6 +495,9 @@ $env:GH_TOKEN = "ghp_xxx"
 - **通知栏 / 磁贴图标是另一条链路**：`native/res/drawable/ic_stat_motion.xml`（由 render.mjs 生成）
   由 Config Plugin 复制进 `android/.../res/drawable/`。桌面图标换过而通知栏/磁贴仍是模板符号，就是这条没跑；
   `release.ps1` 会比对两者 SHA256 是否一致。
+- **Android 13+ 主题图标变成纯色块**：`ic_launcher_monochrome.webp` 必须带 alpha。曾经 `replace_icons.ps1` 的 `-Gray`
+  用了 `format=gray`（无 alpha 的像素格式），转出来是不透明三通道纯黑 —— 主题图标按 alpha 着色的结果就是整块纯色。
+  现在只做缩放、保留源 PNG 的 alpha，并由 `tools/verify/icon-assets.mjs` 断言（挂在 replace_icons 末尾，失败即中止）。
 
 ### APK 版本号不对
 
