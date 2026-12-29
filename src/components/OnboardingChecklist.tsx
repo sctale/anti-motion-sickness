@@ -81,6 +81,10 @@ export function OnboardingChecklist({
 
   const pending = steps.filter((s) => !s.done);
 
+  // 三项都完成后整块收起：之前只藏了底部提示条，三行「已开启」的卡会一直挂在首页 ——
+  // 文案承诺的「全部完成后这一屏会自动消失」并没有真的发生
+  if (pending.length === 0) return null;
+
   return (
     <>
       <SectionLabel>开始之前</SectionLabel>
@@ -107,7 +111,7 @@ export function OnboardingChecklist({
                   </Text>
                 </View>
               ) : (
-                <Chevron direction="right" color={theme.textTertiary} />
+                <Chevron direction="right" color={theme.accent} />
               )
             }
             onPress={step.done ? undefined : step.action}

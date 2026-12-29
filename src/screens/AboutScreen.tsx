@@ -163,13 +163,13 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ onExit }) => {
               first
               title="提交问题（GitHub）"
               detail="崩溃信息会被自动带上，截图即可定位"
-              accessory={<Chevron direction="right" color={theme.textTertiary} />}
+              accessory={<Chevron direction="right" color={theme.accent} />}
               onPress={() => openLink(SUPPORT.issuesUrl)}
             />
             <Row
               title="查看新版本"
               detail={`当前 v${APP_VERSION} · 发布页可下载最新安装包`}
-              accessory={<Chevron direction="right" color={theme.textTertiary} />}
+              accessory={<Chevron direction="right" color={theme.accent} />}
               onPress={() => openLink(SUPPORT.releasesUrl)}
             />
           </Card>

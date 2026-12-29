@@ -32,5 +32,4 @@ export const LAST_CRASH_KEY = 'last_crash';
 export const VIBRATION_LOW_INTERVAL_MS = 3000;
 export const VIBRATION_MEDIUM_INTERVAL_MS = 2000;
 export const VIBRATION_HIGH_INTERVAL_MS = 1000;
-export const VIBRATION_MIN_GAP_MS = 200;
-export const VIBRATION_PULSE_MS = 100;
+export const VIBRATION_MIN_GAP_MS = 200;

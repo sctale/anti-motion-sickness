@@ -328,7 +328,7 @@ export const VehicleMotionScreen: React.FC<VehicleMotionScreenProps> = ({ onExit
                     first
                     title="添加到快捷设置面板"
                     detail="下拉通知栏点一下即可开关圆点，不用回到 App"
-                    accessory={<Chevron direction="right" color={theme.textTertiary} />}
+                    accessory={<Chevron direction="right" color={theme.accent} />}
                     onPress={handleAddTile}
                   />
                 ) : null}
@@ -337,7 +337,7 @@ export const VehicleMotionScreen: React.FC<VehicleMotionScreenProps> = ({ onExit
                     first={!canRequestAddTile}
                     title="允许后台常驻"
                     detail="系统仍可能在息屏或后台时冻结服务，圆点会自己消失；设置为「无限制」后这一行会自动隐藏"
-                    accessory={<Chevron direction="right" color={theme.textTertiary} />}
+                    accessory={<Chevron direction="right" color={theme.accent} />}
                     onPress={handleOpenBatterySettings}
                   />
                 ) : null}

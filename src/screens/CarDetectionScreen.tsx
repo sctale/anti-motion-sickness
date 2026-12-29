@@ -337,7 +337,9 @@ function ConfidenceBar({ value }: { value: number }): React.JSX.Element {
             height: '100%',
             width,
             borderRadius: radius.pill,
-            backgroundColor: ratio >= 0.7 ? theme.positive : theme.accent,
+            // v0.5.0 把「运行中」与「强调」合并成同一个 Signal Teal 之后，这里曾写
+            // ratio >= 0.7 ? positive : accent —— 两侧同色，是个不会产生任何差别的死分支
+            backgroundColor: theme.accent,
           }}
         />
       </View>

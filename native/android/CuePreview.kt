@@ -31,9 +31,19 @@ class CuePreview private constructor(private val context: Context) : SensorEvent
     private val kit = SensorKit(sensorManager)
     private val fusion = SensorFusion()
     private val input = MotionInput()
-    private val engine = MotionCueEngine(
-        MotionCueEngine.CueConfig().withSensitivity(SettingsStore.get(context).sensitivity)
-    ).apply { autoMode = false }
+
+    /**
+     * 每次 [start] 都按当前设置重建，而不是构造单例时读一次：
+     * 用户可以在预览打开的同时在同一页改「灵敏度」，真机服务那边会重建引擎，
+     * 预览若还停在旧档，「预览看到的即真机」这条约定就破了。
+     */
+    private fun buildEngine(): MotionCueEngine =
+        MotionCueEngine(
+            MotionCueEngine.CueConfig().withSensitivity(SettingsStore.get(context).sensitivity)
+        ).apply { autoMode = false }
+
+    @Volatile
+    private var engine: MotionCueEngine = buildEngine()
 
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
@@ -67,6 +77,8 @@ class CuePreview private constructor(private val context: Context) : SensorEvent
         running = true
         fusion.reset()
         input.reset()
+        // 重建引擎：设置（灵敏度）可能在上一次预览之后改过
+        engine = buildEngine()
         engine.reset()
 
         h.post {

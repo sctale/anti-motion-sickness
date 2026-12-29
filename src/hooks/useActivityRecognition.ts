@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
+import { AppState } from 'react-native';
 import { Accelerometer } from 'expo-sensors';
 import {
   GRAVITY_G,
@@ -38,6 +39,21 @@ export function useActivityRecognition({
   const [currentActivity, setCurrentActivity] = useState<ActivityType>('STILL');
   const [confidence, setConfidence] = useState(0);
   const [isMonitoring, setIsMonitoring] = useState(false);
+
+  /**
+   * App 是否在前台。
+   *
+   * 以前只在组件卸载（离开本页）时停订阅：App 退到后台、锁屏之后，加速度计与震动定时器
+   * 还在跑 —— 手机放口袋里锁着屏还在震。README 的「离开本页即停止」并没有覆盖这种情形。
+   * 这里把「不在前台」与「离开页面」同样处理：注销订阅 + reset。
+   */
+  const [appActive, setAppActive] = useState(AppState.currentState !== 'background');
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      setAppActive(state === 'active');
+    });
+    return () => subscription.remove();
+  }, []);
 
   const motionHistoryRef = useRef<number[]>([]);
   const lastUpdateRef = useRef(0);
@@ -119,7 +135,7 @@ export function useActivityRecognition({
   }, []);
 
   useEffect(() => {
-    if (!isActive) {
+    if (!isActive || !appActive) {
       reset();
       return;
     }
@@ -137,7 +153,7 @@ export function useActivityRecognition({
     // 只注销自己这条订阅：Accelerometer.removeAllListeners() 会把
     // 其他使用加速度计的模块一起踢掉
     return () => subscription.remove();
-  }, [isActive, samplingInterval, updateActivity, reset]);
+  }, [isActive, appActive, samplingInterval, updateActivity, reset]);
 
   return {
     currentActivity,
